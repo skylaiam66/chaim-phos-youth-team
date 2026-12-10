@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { getAll, save, remove, setting } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
@@ -114,7 +115,7 @@ function StatCard({
       onClick={onClick}
       style={{
         textAlign: 'left',
-        border: '1px solid #e2e8f0',
+        border: '1px solid #d5dfdf',
         borderRadius: 16,
         padding: 20,
         background: '#fff',
@@ -133,7 +134,7 @@ function StatCard({
       >
         <span
           style={{
-            color: '#64748b',
+            color: '#56686c',
             fontSize: 13,
             fontWeight: 700
           }}
@@ -162,7 +163,7 @@ function StatCard({
         style={{
           fontSize: 29,
           fontWeight: 900,
-          color: '#172b3a',
+          color: '#12262b',
           marginTop: 13
         }}
       >
@@ -172,7 +173,7 @@ function StatCard({
       <div
         style={{
           fontSize: 12,
-          color: '#64748b',
+          color: '#56686c',
           marginTop: 5
         }}
       >
@@ -212,7 +213,7 @@ function Bar({
           width: '100%',
           height: 11,
           borderRadius: 20,
-          background: '#e8edf2',
+          background: '#e6f0f1',
           overflow: 'hidden'
         }}
       >
@@ -231,8 +232,30 @@ function Bar({
 }
 
 export default function Director() {
+  return (
+    <Suspense fallback={<div className="main"><section className="card">Loading Director access…</section></div>}>
+      <DirectorPanel />
+    </Suspense>
+  );
+}
+
+function DirectorPanel() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const urlTab = searchParams.get('tab');
   const [user, setUser] = useState<any>(null);
-  const [tab, setTab] = useState('Dashboard');
+  const [tab, setTabState] = useState(
+    urlTab && tabs.includes(urlTab) ? urlTab : 'Dashboard'
+  );
+
+  useEffect(() => {
+    if (urlTab && tabs.includes(urlTab)) setTabState(urlTab);
+  }, [urlTab]);
+
+  function setTab(next: string) {
+    setTabState(next);
+    router.replace('/director?tab=' + encodeURIComponent(next), { scroll: false });
+  }
   const [rows, setRows] = useState<any[]>([]);
   const [dashboard, setDashboard] = useState<any>({});
 
@@ -979,7 +1002,7 @@ export default function Director() {
 
           <section
             style={{
-              background: 'linear-gradient(120deg,#063d75,#0878c9)',
+              background: 'linear-gradient(120deg,#083a44,#127485)',
               color: '#fff',
               padding: 25,
               borderRadius: 18,
@@ -1012,7 +1035,7 @@ export default function Director() {
               value={members.length}
               description="Registered profiles"
               icon="♟"
-              color="#0878c9"
+              color="#127485"
               onClick={() => setTab('Members')}
             />
 
@@ -1021,7 +1044,7 @@ export default function Director() {
               value={paidMembers.length}
               description="Verified accounts"
               icon="✓"
-              color="#1685d8"
+              color="#127485"
               onClick={() => setTab('Members')}
             />
 
@@ -1030,7 +1053,7 @@ export default function Director() {
               value={unpaidMembers.length}
               description="Awaiting payment confirmation"
               icon="!"
-              color="#d97706"
+              color="#d98a1c"
               onClick={() => setTab('Members')}
             />
 
@@ -1068,7 +1091,7 @@ export default function Director() {
               value={posts.length}
               description="Published posts"
               icon="▤"
-              color="#7c3aed"
+              color="#c2461f"
               onClick={() => setTab('Posts')}
             />
 
@@ -1077,7 +1100,7 @@ export default function Director() {
               value={events.length}
               description="Created events"
               icon="▦"
-              color="#0891b2"
+              color="#127485"
               onClick={() => setTab('Events')}
             />
 
@@ -1095,7 +1118,7 @@ export default function Director() {
               value={shop.length}
               description="Available products"
               icon="🛍"
-              color="#9333ea"
+              color="#e4572e"
               onClick={() => setTab('Shop')}
             />
 
@@ -1104,7 +1127,7 @@ export default function Director() {
               value={contributions.length}
               description="Contribution records"
               icon="UGX"
-              color="#0f766e"
+              color="#0b4f5c"
               onClick={() => setTab('Contributions')}
             />
 
@@ -1113,7 +1136,7 @@ export default function Director() {
               value={pendingBookings.length}
               description="Awaiting Director action"
               icon="◷"
-              color="#ea580c"
+              color="#e4572e"
               onClick={() => setTab('Bookings')}
             />
           </div>
@@ -1136,7 +1159,7 @@ export default function Director() {
                 label="Members"
                 value={normalMembers.length}
                 total={members.length}
-                color="#1685d8"
+                color="#127485"
               />
 
               <Bar
@@ -1158,14 +1181,14 @@ export default function Director() {
                 label="Paid / verified"
                 value={paidMembers.length}
                 total={members.length}
-                color="#1685d8"
+                color="#127485"
               />
 
               <Bar
                 label="Unpaid"
                 value={unpaidMembers.length}
                 total={members.length}
-                color="#e49a24"
+                color="#d98a1c"
               />
 
               <p className="muted">
@@ -1180,7 +1203,7 @@ export default function Director() {
                 style={{
                   fontSize: 27,
                   fontWeight: 900,
-                  color: '#0878c9',
+                  color: '#127485',
                   margin: '18px 0 8px'
                 }}
               >
@@ -1559,7 +1582,7 @@ export default function Director() {
                       className="card"
                       key={chapter.id}
                       style={{
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid #d5dfdf',
                         borderRadius: 15
                       }}
                     >
