@@ -8,7 +8,7 @@ export default function VerifiedBadge() {
       aria-label="Verified paid account"
       role="img"
     >
-      <circle cx="12" cy="12" r="12" fill="#0095F6" />
+      <circle cx="12" cy="12" r="12" fill="#127485" />
 
       <path
         d="m6.7 12.3 3.4 3.3 7.3-7.4"

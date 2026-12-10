@@ -16,7 +16,7 @@ export default function Header() {
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleTimeString('en-GB', { hour12: false }));
     const refresh = () => currentUser().then(setUser).catch(() => setUser(null));
-    const view = () => setting('director_view').then((value: any) => setDirector(!!value));
+    const view = () => setting('director_view').then((value: any) => setDirector(value === true || value === 'true' || value === 1));
     const net = () => setOnline(navigator.onLine);
     tick();
     const timer = window.setInterval(tick, 1000);
@@ -52,7 +52,12 @@ export default function Header() {
     ['Contributions', '/contributions'],
     ['Bookings', '/bookings'],
     ['My Account', '/me'],
-    ...(user?.role === 'Director' && director ? [['Director Panel', '/director']] : []),
+  ];
+
+  const isDirectorView = user?.role === 'Director' && director;
+  const directorSections = [
+    'Dashboard', 'Members', 'Chapters', 'Posts', 'Announcements', 'Events', 'Projects',
+    'Shop', 'Library', 'Contributions', 'Bookings', 'Home Slider', 'Officials', 'Settings',
   ];
 
   return <>
@@ -72,7 +77,7 @@ export default function Header() {
         <span className="name">
           <span className="user-name-text">{user?.fullName || 'Guest'}</span>
           {user?.paid && <VerifiedBadge />}
-          {user?.membershipType === 'Member' && <i className="badge-dot" style={{ background: '#168cff' }} />}
+          {user?.membershipType === 'Member' && <i className="badge-dot" style={{ background: '#127485' }} />}
           {user?.membershipType === 'Official' && <i className="badge-dot" style={{ background: '#e32636' }} />}
         </span>
       </div>
@@ -82,6 +87,15 @@ export default function Header() {
       <button className="menu-backdrop" aria-label="Close navigation" onClick={() => setMenu(false)} />
       <nav className="menu-panel" aria-label="Main navigation">
         <div className="menu-heading"><strong>CHAIM PHOS</strong><span>Explore the team</span></div>
+        {isDirectorView && <div className="menu-director">
+          <div className="menu-section-label">Director tools</div>
+          {directorSections.map((section) => (
+            <Link key={section} href={'/director?tab=' + encodeURIComponent(section)} onClick={() => setMenu(false)}>
+              {section === 'Dashboard' ? 'Director Dashboard' : 'Edit ' + section}
+            </Link>
+          ))}
+        </div>}
+        {isDirectorView && <div className="menu-section-label">Website</div>}
         {links.map(([label, href]) => <Link href={href} key={href} onClick={() => setMenu(false)}>{label}</Link>)}
         {!user && <Link className="menu-join" href="/login" onClick={() => setMenu(false)}>JOIN CHAIM PHOS</Link>}
       </nav>
