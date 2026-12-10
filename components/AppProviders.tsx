@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { startSync } from '@/lib/sync';
 
@@ -9,13 +9,14 @@ export default function AppProviders({
 }: {
   children: ReactNode;
 }) {
-  const [ready, setReady] = useState(false);
-
   useEffect(() => {
-    // Start background data synchronization
-    const stop = startSync();
+    let stop: (() => void) | void;
+    try {
+      stop = startSync();
+    } catch (error) {
+      console.warn('Background sync could not start', error);
+    }
 
-    // Register the PWA service worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .register('/service-worker.js')
@@ -24,46 +25,29 @@ export default function AppProviders({
         });
     }
 
-    // Display the branded loading screen briefly
-    const splash = window.setTimeout(() => {
-      setReady(true);
-    }, 500);
-
     return () => {
-      stop?.();
-      window.clearTimeout(splash);
+      if (typeof stop === 'function') stop();
     };
   }, []);
 
+  // The splash is a CSS-only overlay so content is never hidden when
+  // JavaScript is slow, blocked, or fails on older phones.
   return (
     <div className="app-shell theme-chaim">
-      {ready ? (
-        children
-      ) : (
-        <div className="splash-screen">
-          <img
-            src="/assets/logo/logo.png"
-            alt="CHAIM PHOS Youth Team Logo"
-          />
-
-          <h1>
-            <span className="club-initial-black">C</span>HAIM{' '}
-            <span className="club-initial-yellow">P</span>HOS
-          </h1>
-
-          <p className="club-slogan">
-            <span className="slogan-black">E</span>nkindle.
-            {' '}
-            <span className="slogan-yellow">E</span>xpand.
-            {' '}
-            <span className="slogan-red">E</span>ternalise.
-          </p>
-
-          <p>Loading Youth Team…</p>
-
-          <span className="splash-loader" />
+      <div className="splash-screen" aria-hidden="true">
+        <img src="/assets/logo/logo.png" alt="" />
+        <div className="splash-title">
+          <span className="club-initial-black">C</span>HAIM{' '}
+          <span className="club-initial-yellow">P</span>HOS
         </div>
-      )}
+        <p className="club-slogan">
+          <span className="slogan-black">E</span>nkindle.{' '}
+          <span className="slogan-yellow">E</span>xpand.{' '}
+          <span className="slogan-red">E</span>ternalise.
+        </p>
+        <span className="splash-loader" />
+      </div>
+      {children}
     </div>
   );
 }
